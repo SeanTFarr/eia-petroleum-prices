@@ -22,7 +22,7 @@ The view `vSpotPrice` stacks all 11 series into one list for Power BI.
 ## What's in here
 | Folder    | Contents |
 |-----------|----------|
-| `sql/`    | Scripts to create the database, tables, and view, and to verify a load |
+| `sql/`    | Scripts to create the database, tables, and view, verify a load, and analyze prices |
 | `python/` | `load_prices.py` (download and load) and its package list |
 | `docs/`   | Step-by-step setup guide |
 | `data/`   | Downloaded workbooks (not stored in git) |
@@ -48,4 +48,5 @@ Source: U.S. Energy Information Administration,
 See EIA's [copyright and reuse page](https://www.eia.gov/about/copyrights_reuse.php).
 
 ## Status
-Database and load script working. Analysis not started. December 2026.
+Database loaded and refreshed weekly. Analysis started with price anomaly checks and
+a crude vs. gasoline comparison. December 2026.

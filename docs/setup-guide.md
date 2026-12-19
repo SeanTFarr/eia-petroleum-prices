@@ -13,10 +13,32 @@ Questions to answer about any new dataset:
 |----------|-------------|
 | What does one row mean? | One trading date |
 | Is anything duplicated? | No duplicate dates |
-| Are there blanks? What do they mean? | Yes: no price published that day |
+| Are there blanks? What do they mean? | Yes: EIA's file has no price for that date |
+| Are any dates missing? | Yes, many, mostly 1994-2006 (see below) |
 | What are the units? | Crude is per barrel, the rest per gallon |
 | Are the extreme values real? | WTI at -36.98 on 2020-04-20 is real |
 | Where does it come from, and how often is it updated? | EIA; see step 7 |
+
+**Count rows per year to find missing days.** We missed this at first and found it later,
+during analysis. A full year has about 250 trading days, but some years have far fewer:
+
+| Year | WTI crude | Gulf Coast gasoline | Days with both |
+|------|----------:|--------------------:|---------------:|
+| 1999 | 165 | 137 | 97 |
+| 2003 | 139 | 185 | 108 |
+| 2012 | 252 | 250 | 250 |
+
+The gaps are in EIA's file, and we don't know the cause. They matter because a "30-day"
+moving average in SQL counts rows, not days. `sql\06_crude_vs_gasoline.sql` shows one way
+to handle that. This query counts the prices per year for one series:
+
+```sql
+SELECT YEAR(PriceDate) AS PriceYear,
+       COUNT(WtiPerBarrel) AS PriceCount   -- COUNT(column) skips NULLs; COUNT(*) would not
+FROM dbo.CrudeOil
+GROUP BY YEAR(PriceDate)
+ORDER BY PriceYear;
+```
 
 **Compare it with a second copy if you can.** EIA offers this data as both `.xlsx`
 and `.xls`. Comparing them turned up six prices that are exactly $1.00 higher in

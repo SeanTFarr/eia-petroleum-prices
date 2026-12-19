@@ -28,7 +28,10 @@ data from a public source.
 - Source of truth: EIA's .xls (PET_PRI_SPT_S1_D.xls). Do NOT load data/eiaPetroleumPrices.xlsx:
   six Nov-Dec 2013 heating oil and diesel prices in it look $1.00 too high. Details in docs/setup-guide.md.
 - CrudeOil is $ per barrel; everything else is $ per gallon (42 gallons = 1 barrel).
-- NULL means no price published, not zero.
+- NULL means EIA's file has no price for that date, not zero.
+- Missing days: EIA's file has large gaps, mostly 1994-2006, with smaller ones in some other years (e.g. WTI in 2011).
+  Example: WTI has 165 prices in 1999; a full year has about 250. The cause is unknown.
+  Check day counts before comparing years, and guard row-based moving averages (see sql/06_crude_vs_gasoline.sql).
 - WTI = -36.98 on 2020-04-20 is real. Don't filter it out.
 - Unconfirmed prices, kept as EIA published them (see sql/05_price_anomalies.sql):
   - 2022-10-19 NY Harbor diesel, 4.027: suspicious. Only day since 2006 it was over 10 cents below heating oil.

@@ -27,6 +27,9 @@ data from a public source.
 - CrudeOil is $ per barrel; everything else is $ per gallon (42 gallons = 1 barrel).
 - NULL means no price published, not zero.
 - WTI = -36.98 on 2020-04-20 is real. Don't filter it out.
+- Unconfirmed prices, kept as EIA published them (see sql/05_price_anomalies.sql):
+  - 2022-10-19 NY Harbor diesel, 4.027: suspicious. Only day since 2006 it was over 10 cents below heating oil.
+  - 2022-11-02 NY Harbor heating oil, 3.483: probably real. NY Harbor diesel dipped the same day.
 - Series start on different dates, so check coverage before comparing products.
 - The separate GasOilPrices database (monthly data) is not part of this project.
 

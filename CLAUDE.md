@@ -1,0 +1,36 @@
+# EIA Petroleum Prices – Project notes for Claude
+
+<!-- My personal preferences (skill levels, how to respond, check-before-changing rules)
+     live in the parent folder's CLAUDE.md (C:\Users\kyobu\Projects\CLAUDE.md),
+     which Claude Code also loads here. This file is only for THIS project. -->
+
+## Purpose
+Practice repo for SQL, Power BI, and Python using EIA daily petroleum spot
+prices (1986 to present). Also a first example of loading and refreshing
+data from a public source.
+
+## Environment
+- Database: eiaPetroleum on local SQL Server 2025, server `localhost`
+- Connecting: self-signed certificate. Use "Trust server certificate" in SSMS/VS Code, or `-C` with sqlcmd
+- Python: 3.14, in this project's `.venv`. Run scripts with `.\.venv\Scripts\python.exe`
+- Refresh: `.\.venv\Scripts\python.exe python\load_prices.py` (run manually; not scheduled)
+
+## Folder layout
+- sql/     – numbered scripts, run in order: database, tables, view, verify
+- python/  – load_prices.py and requirements.txt
+- docs/    – setup-guide.md
+- data/    – downloaded workbooks; ignored by git
+
+## Data notes
+- Source of truth: EIA's .xls (PET_PRI_SPT_S1_D.xls). Do NOT load data/eiaPetroleumPrices.xlsx:
+  six Nov-Dec 2013 heating oil and diesel prices in it look $1.00 too high. Details in docs/setup-guide.md.
+- CrudeOil is $ per barrel; everything else is $ per gallon (42 gallons = 1 barrel).
+- NULL means no price published, not zero.
+- WTI = -36.98 on 2020-04-20 is real. Don't filter it out.
+- Series start on different dates, so check coverage before comparing products.
+- The separate GasOilPrices database (monthly data) is not part of this project.
+
+## Conventions
+- SQL files: comment every clause; header comment with purpose, tables used, date.
+- After each load, run sql/04_verify_load.sql before building on the data.
+- Never commit data files, database backups, or credentials.

@@ -1,0 +1,36 @@
+# .gitignore tells git which files to leave out of the repo.
+# Each line is a pattern; * means "anything", a trailing / means "a folder".
+
+# --- Secrets & local settings (never commit) ---
+.env
+*.env
+.claude/settings.local.json
+
+# --- Downloaded data (python/load_prices.py downloads it again) ---
+data/
+
+# --- SQL Server database files (large binaries; GitHub rejects files over 100 MB) ---
+*.bak
+*.mdf
+*.ldf
+
+# --- Power BI ---
+# .pbix files are binary and contain data. Save as .pbip if you want git to track the changes.
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# --- Excel temp/lock files (created while a workbook is open) ---
+~$*
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- Editor / OS clutter ---
+.vscode/
+Thumbs.db
+desktop.ini

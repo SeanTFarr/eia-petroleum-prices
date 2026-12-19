@@ -1,0 +1,5 @@
+# Packages load_prices.py needs. Install them all with:
+#   .\.venv\Scripts\python.exe -m pip install -r python\requirements.txt
+# The exact versions are listed so the script behaves the same on any computer.
+pyodbc==5.5.0   # connects to SQL Server
+xlrd==2.0.2     # reads old-format .xls files

@@ -13,11 +13,14 @@ data from a public source.
 - Database: eiaPetroleum on local SQL Server 2025, server `localhost`
 - Connecting: self-signed certificate. Use "Trust server certificate" in SSMS/VS Code, or `-C` with sqlcmd
 - Python: 3.14, in this project's `.venv`. Run scripts with `.\.venv\Scripts\python.exe`
-- Refresh: `.\.venv\Scripts\python.exe python\load_prices.py` (run manually; not scheduled)
+- Refresh: `.\.venv\Scripts\python.exe python\load_prices.py`
+- Schedule: Windows task "EIA Petroleum Weekly Refresh", Thursdays 6:00 PM, runs python/refresh_prices.ps1.
+  It uses the full project path, so moving or renaming this folder breaks it. Check logs/refresh.log for results.
 
 ## Folder layout
 - sql/     – numbered scripts, run in order: database, tables, view, verify
-- python/  – load_prices.py and requirements.txt
+- python/  – load_prices.py, refresh_prices.ps1 (scheduled wrapper), requirements.txt
+- logs/    – refresh.log; ignored by git
 - docs/    – setup-guide.md
 - data/    – downloaded workbooks; ignored by git
 

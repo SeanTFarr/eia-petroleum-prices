@@ -116,7 +116,41 @@ it breaks when the page layout changes. Look for options in this order:
 **When to run it:** the workbook's Contents tab lists the next release date. The file
 downloaded on 2026-12-19 was released 12/16, with the next release on 12/23.
 
-**Scheduling:** not set up yet. Windows Task Scheduler could run the same command weekly.
+### Schedule it
+Windows Task Scheduler runs `python\refresh_prices.ps1` every Thursday at 6:00 PM, the
+day after EIA's usual Wednesday release. That script runs the loader and adds the result
+to `logs\refresh.log`. If EIA posts late, the next week's run catches up.
+
+```powershell
+# WHAT to run: the script, in a hidden window. Change the path if your folder is elsewhere.
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -File "C:\Users\kyobu\Projects\eia-petroleum-prices\python\refresh_prices.ps1"'
+
+# WHEN to run it
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Thursday -At '6:00 PM'
+
+# HOW: catch up after a missed run, wait for a network, allow battery power, stop after 30 minutes
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+
+# Save it in Task Scheduler
+Register-ScheduledTask -TaskName 'EIA Petroleum Weekly Refresh' -Action $action -Trigger $trigger -Settings $settings -Description 'Downloads EIA spot prices and refreshes the eiaPetroleum database.'
+```
+
+Managing the task:
+
+| To do this | Run this |
+|------------|----------|
+| Run it now | `Start-ScheduledTask 'EIA Petroleum Weekly Refresh'` |
+| See the last result (0 = success) and next run | `Get-ScheduledTaskInfo 'EIA Petroleum Weekly Refresh'` |
+| Read the latest log entries | `Get-Content logs\refresh.log -Tail 15` |
+| Pause it | `Disable-ScheduledTask 'EIA Petroleum Weekly Refresh'` |
+| Resume it | `Enable-ScheduledTask 'EIA Petroleum Weekly Refresh'` |
+| Remove it for good | `Unregister-ScheduledTask 'EIA Petroleum Weekly Refresh'` |
+
+Things to know:
+- You must be signed in to Windows. A locked screen is fine.
+- If the computer is off or asleep at the scheduled time, the task runs once it's available again.
+- There is no alert if a run fails, so check the log now and then. A failed run leaves the database unchanged.
+- Moving or renaming the project folder breaks the task, because it uses the full path.
 
 ## Step 8: Create the git repo
 ```powershell

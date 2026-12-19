@@ -9,6 +9,9 @@
 # --- Downloaded data (python/load_prices.py downloads it again) ---
 data/
 
+# --- Refresh logs (python/refresh_prices.ps1 writes these; only useful on this computer) ---
+logs/
+
 # --- SQL Server database files (large binaries; GitHub rejects files over 100 MB) ---
 *.bak
 *.mdf

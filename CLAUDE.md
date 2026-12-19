@@ -18,7 +18,7 @@ data from a public source.
   It uses the full project path, so moving or renaming this folder breaks it. Check logs/refresh.log for results.
 
 ## Folder layout
-- sql/     – numbered scripts. Setup: 01-03 and 07. Verify: 04. Analysis: 05, 06
+- sql/     – numbered scripts. Setup: 01-03 and 07. Verify: 04. Analysis: 05, 06, 08
 - python/  – load_prices.py (spot), load_retail.py (retail; imports settings from load_prices.py),
   refresh_prices.ps1 (scheduled wrapper, runs both), requirements.txt
 - logs/    – refresh.log; ignored by git

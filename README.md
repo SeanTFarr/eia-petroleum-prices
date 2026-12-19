@@ -1,11 +1,13 @@
 # EIA Petroleum Prices
 
-A learning and portfolio repo for analyzing daily petroleum spot prices from the
-U.S. Energy Information Administration (EIA), going back to 1986. A Python script
-downloads the data and loads it into a SQL Server database.
+A learning and portfolio repo for analyzing petroleum prices from the U.S. Energy
+Information Administration (EIA): daily spot (wholesale) prices back to 1986, and weekly
+retail (pump) prices back to 1990. Python scripts download the data and load it into a
+SQL Server database.
 
 ## What's in the data
-Seven tables holding 11 daily price series:
+**Spot prices:** seven tables holding 11 daily price series. These are wholesale prices
+for bulk fuel at trading hubs.
 
 | Table | Locations | Unit | Starts |
 |-------|-----------|------|--------|
@@ -19,11 +21,22 @@ Seven tables holding 11 daily price series:
 
 The view `vSpotPrice` stacks all 11 series into one list for Power BI.
 
+**Retail prices:** one table, `RetailPrice`, holding 42 weekly series. These are average
+pump prices in $ per gallon, including taxes.
+
+| Fuel and grade | Areas | Starts |
+|----------------|-------|--------|
+| Regular gasoline | U.S., 9 regions, 9 states, 10 cities | 1990 |
+| Midgrade and premium gasoline | U.S. only | 1994 |
+| Diesel | U.S., 9 regions, California | 1994 |
+
+Retail areas overlap (the U.S. includes every region), so filter to one area before averaging.
+
 ## What's in here
 | Folder    | Contents |
 |-----------|----------|
 | `sql/`    | Scripts to create the database, tables, and view, verify a load, and analyze prices |
-| `python/` | `load_prices.py` (download and load) and its package list |
+| `python/` | Loaders for spot and retail prices, the weekly refresh script, and the package list |
 | `docs/`   | Step-by-step setup guide |
 | `data/`   | Downloaded workbooks (not stored in git) |
 
@@ -38,13 +51,16 @@ The view `vSpotPrice` stacks all 11 series into one list for Power BI.
 Follow [docs/setup-guide.md](docs/setup-guide.md). Once set up, refresh the data with:
 
 ```powershell
-.\.venv\Scripts\python.exe python\load_prices.py
+.\.venv\Scripts\python.exe python\load_prices.py     # spot prices
+.\.venv\Scripts\python.exe python\load_retail.py     # retail prices
 ```
 
 ## Data source
-Source: U.S. Energy Information Administration,
-[Spot Prices for Crude Oil and Petroleum Products](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm)
-([.xls download](https://www.eia.gov/dnav/pet/xls/PET_PRI_SPT_S1_D.xls)).
+Source: U.S. Energy Information Administration.
+- [Spot Prices for Crude Oil and Petroleum Products](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm)
+  ([.xls download](https://www.eia.gov/dnav/pet/xls/PET_PRI_SPT_S1_D.xls))
+- [Gasoline and Diesel Fuel Update](https://www.eia.gov/petroleum/gasdiesel/) (retail prices)
+
 See EIA's [copyright and reuse page](https://www.eia.gov/about/copyrights_reuse.php).
 
 ## Status

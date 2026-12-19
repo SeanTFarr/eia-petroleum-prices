@@ -6,27 +6,32 @@
 
 ## Purpose
 Practice repo for SQL, Power BI, and Python using EIA daily petroleum spot
-prices (1986 to present). Also a first example of loading and refreshing
+prices (1986 to present) and weekly retail pump prices (1990 to present). Also a first example of loading and refreshing
 data from a public source.
 
 ## Environment
 - Database: eiaPetroleum on local SQL Server 2025, server `localhost`
 - Connecting: self-signed certificate. Use "Trust server certificate" in SSMS/VS Code, or `-C` with sqlcmd
 - Python: 3.14, in this project's `.venv`. Run scripts with `.\.venv\Scripts\python.exe`
-- Refresh: `.\.venv\Scripts\python.exe python\load_prices.py`
+- Refresh: `.\.venv\Scripts\python.exe python\load_prices.py` (spot) and `python\load_retail.py` (retail)
 - Schedule: Windows task "EIA Petroleum Weekly Refresh", Thursdays 6:00 PM, runs python/refresh_prices.ps1.
   It uses the full project path, so moving or renaming this folder breaks it. Check logs/refresh.log for results.
 
 ## Folder layout
-- sql/     – numbered scripts, run in order: database, tables, view, verify
-- python/  – load_prices.py, refresh_prices.ps1 (scheduled wrapper), requirements.txt
+- sql/     – numbered scripts. Setup: 01-03 and 07. Verify: 04. Analysis: 05, 06
+- python/  – load_prices.py (spot), load_retail.py (retail; imports settings from load_prices.py),
+  refresh_prices.ps1 (scheduled wrapper, runs both), requirements.txt
 - logs/    – refresh.log; ignored by git
 - docs/    – setup-guide.md
 - data/    – downloaded workbooks; ignored by git
 
 ## Data notes
-- Source of truth: EIA's .xls (PET_PRI_SPT_S1_D.xls). Do NOT load data/eiaPetroleumPrices.xlsx:
+- Spot source of truth: EIA's .xls (PET_PRI_SPT_S1_D.xls). Do NOT load data/eiaPetroleumPrices.xlsx:
   six Nov-Dec 2013 heating oil and diesel prices in it look $1.00 too high. Details in docs/setup-guide.md.
+- Spot = wholesale, daily, at trading hubs. Retail = pump price, weekly (Mondays), includes taxes.
+- RetailPrice is long: 42 series by Fuel, Grade, Area. Areas overlap (U.S. includes regions; East Coast includes
+  New England), so never average across them. Midgrade and premium are U.S. only. Diesel's Grade is 'N/A'.
+- RetailPrice has three known gaps: U.S. regular 1990-12-10 to 1991-01-14, Miami 2017-09-11, Houston 2024-07-08.
 - CrudeOil is $ per barrel; everything else is $ per gallon (42 gallons = 1 barrel).
 - NULL means EIA's file has no price for that date, not zero.
 - Missing days: EIA's file has large gaps, mostly 1994-2006, with smaller ones in some other years (e.g. WTI in 2011).

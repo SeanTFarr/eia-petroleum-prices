@@ -174,6 +174,28 @@ Things to know:
 - There is no alert if a run fails, so check the log now and then. A failed run leaves the database unchanged.
 - Moving or renaming the project folder breaks the task, because it uses the full path.
 
+### Adding a second source: retail prices
+Spot prices are wholesale. To compare them with what drivers pay, we added EIA's weekly pump
+prices. The steps were the same as before:
+
+1. **Check the data first.** 42 series, all dated Mondays, with only three short gaps:
+   U.S. regular (12/10/1990 to 1/14/1991), Miami (9/11/2017), and Houston (7/8/2024).
+2. **Create the table:**
+   ```powershell
+   sqlcmd -S localhost -E -C -b -i sql\07_create_retail_table.sql
+   ```
+3. **Load it:**
+   ```powershell
+   .\.venv\Scripts\python.exe python\load_retail.py
+   ```
+   First load: 63,419 prices through 2026-12-14.
+4. **Add it to the weekly refresh.** `refresh_prices.ps1` now runs both loaders. If one fails,
+   the other still runs. The scheduled task didn't need to change, because it runs the same script.
+
+**Why one long table this time?** The spot tables have one column per location. Doing that here
+would take 42 columns. With one row per date per series, Fuel, Grade, and Area become simple
+filters. The tradeoff is that areas overlap, so always filter before averaging.
+
 ## Step 8: Create the git repo
 ```powershell
 git init -b main                  # start a repo with a branch called main

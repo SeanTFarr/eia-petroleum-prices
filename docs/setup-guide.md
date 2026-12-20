@@ -192,6 +192,12 @@ prices. The steps were the same as before:
 4. **Add it to the weekly refresh.** `refresh_prices.ps1` now runs both loaders. If one fails,
    the other still runs. The scheduled task didn't need to change, because it runs the same script.
 
+5. **Create the view that compares pump and spot prices** (used by Power BI):
+   ```powershell
+   sqlcmd -S localhost -E -C -b -W -i sql\09_create_pump_vs_spot_view.sql
+   ```
+   It also prints the average markup by year, to check against your Power BI visual.
+
 **Why one long table this time?** The spot tables have one column per location. Doing that here
 would take 42 columns. With one row per date per series, Fuel, Grade, and Area become simple
 filters. The tradeoff is that areas overlap, so always filter before averaging.

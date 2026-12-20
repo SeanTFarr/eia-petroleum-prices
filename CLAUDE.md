@@ -18,7 +18,7 @@ data from a public source.
   It uses the full project path, so moving or renaming this folder breaks it. Check logs/refresh.log for results.
 
 ## Folder layout
-- sql/     – numbered scripts. Setup: 01-03 and 07. Verify: 04. Analysis: 05, 06, 08
+- sql/     – numbered scripts. Setup: 01-03, 07, 09. Verify: 04. Analysis: 05, 06, 08
 - python/  – load_prices.py (spot), load_retail.py (retail; imports settings from load_prices.py),
   refresh_prices.ps1 (scheduled wrapper, runs both), requirements.txt
 - logs/    – refresh.log; ignored by git
@@ -31,6 +31,8 @@ data from a public source.
 - Spot = wholesale, daily, at trading hubs. Retail = pump price, weekly (Mondays), includes taxes.
 - RetailPrice is long: 42 series by Fuel, Grade, Area. Areas overlap (U.S. includes regions; East Coast includes
   New England), so never average across them. Midgrade and premium are U.S. only. Diesel's Grade is 'N/A'.
+- vPumpVsSpot (view for Power BI): one row per Monday per market (Gulf Coast, New York), 2008 on. Pump price vs the
+  average spot price of the 7 days before. Markup includes taxes. Use it instead of the slow range join in sql/08.
 - RetailPrice has three known gaps: U.S. regular 1990-12-10 to 1991-01-14, Miami 2017-09-11, Houston 2024-07-08.
 - CrudeOil is $ per barrel; everything else is $ per gallon (42 gallons = 1 barrel).
 - NULL means EIA's file has no price for that date, not zero.

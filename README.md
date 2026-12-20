@@ -32,6 +32,9 @@ pump prices in $ per gallon, including taxes.
 
 Retail areas overlap (the U.S. includes every region), so filter to one area before averaging.
 
+**Pump vs. spot:** the view `vPumpVsSpot` matches each Monday's pump price for regular gasoline
+with the previous week's average spot price, for the Gulf Coast and New York, from 2008 on.
+
 ## What's in here
 | Folder    | Contents |
 |-----------|----------|

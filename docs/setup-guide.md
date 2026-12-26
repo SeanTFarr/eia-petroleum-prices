@@ -139,19 +139,27 @@ it breaks when the page layout changes. Look for options in this order:
 downloaded on 2026-12-19 was released 12/16, with the next release on 12/23.
 
 ### Schedule it
-Windows Task Scheduler runs `python\refresh_prices.ps1` every Thursday at 6:00 PM, the
-day after EIA's usual Wednesday release. That script runs the loader and adds the result
-to `logs\refresh.log`. If EIA posts late, the next week's run catches up.
+Windows Task Scheduler runs `python\refresh_prices.ps1` every day at 6:00 PM. That script
+runs both loaders and adds the result to `logs\refresh.log`. A run with no new data changes
+nothing, so running daily is safe. If EIA posts late, or a run is missed, the next day's run
+catches up.
+
+**Why daily and not weekly?** It started as weekly (Thursdays, the day after EIA's usual
+Wednesday spot release). On 2026-12-24 the laptop was asleep at 6:00 PM. It woke for a few
+seconds at 7:36 PM, the task started, and Windows stopped it when the PC went back to sleep
+(result 267014, "task terminated"). Windows counted that as a run, so a weekly schedule would
+not have retried for a full week. Daily limits a missed run to one day.
 
 ```powershell
 # WHAT to run: the script, in a hidden window. Change the path if your folder is elsewhere.
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -WindowStyle Hidden -File "C:\Users\kyobu\Projects\eia-petroleum-prices\python\refresh_prices.ps1"'
 
 # WHEN to run it
-$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Thursday -At '6:00 PM'
+$trigger = New-ScheduledTaskTrigger -Daily -At '6:00 PM'
 
-# HOW: catch up after a missed run, wait for a network, allow battery power, stop after 30 minutes
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+# HOW: catch up after a missed run, wake the PC if it's asleep, wait for a network,
+# allow battery power, stop after 30 minutes
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
 
 # Save it in Task Scheduler
 Register-ScheduledTask -TaskName 'EIA Petroleum Weekly Refresh' -Action $action -Trigger $trigger -Settings $settings -Description 'Downloads EIA spot prices and refreshes the eiaPetroleum database.'
@@ -170,7 +178,12 @@ Managing the task:
 
 Things to know:
 - You must be signed in to Windows. A locked screen is fine.
-- If the computer is off or asleep at the scheduled time, the task runs once it's available again.
+- If the computer is asleep at 6:00 PM, `-WakeToRun` asks Windows to wake it. This only works
+  when it's plugged in: the Balanced power plan allows wake timers on AC power but not on
+  battery (check with `powercfg /query SCHEME_CURRENT SUB_SLEEP RTCWAKE`). On laptops with
+  Modern Standby, waking this way isn't always reliable.
+- If the computer is off or still asleep, the task runs once it's available again. If it is
+  stopped partway (for example, the PC goes back to sleep), it won't retry until the next day.
 - There is no alert if a run fails, so check the log now and then. A failed run leaves the database unchanged.
 - Moving or renaming the project folder breaks the task, because it uses the full path.
 

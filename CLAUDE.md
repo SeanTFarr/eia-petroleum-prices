@@ -14,7 +14,9 @@ data from a public source.
 - Connecting: self-signed certificate. Use "Trust server certificate" in SSMS/VS Code, or `-C` with sqlcmd
 - Python: 3.14, in this project's `.venv`. Run scripts with `.\.venv\Scripts\python.exe`
 - Refresh: `.\.venv\Scripts\python.exe python\load_prices.py` (spot) and `python\load_retail.py` (retail)
-- Schedule: Windows task "EIA Petroleum Weekly Refresh", Thursdays 6:00 PM, runs python/refresh_prices.ps1.
+- Schedule: Windows task "EIA Petroleum Weekly Refresh", daily 6:00 PM (wake to run on), runs python/refresh_prices.ps1.
+  Changed from weekly (Thursdays) on 2026-12-25 after a stopped run would have waited a week to retry. The name still
+  says "Weekly" on purpose: renaming means re-creating the task.
   It uses the full project path, so moving or renaming this folder breaks it. Check logs/refresh.log for results.
 
 ## Folder layout

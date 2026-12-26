@@ -1,6 +1,6 @@
 # refresh_prices.ps1
 # Purpose : Run both loaders (spot and retail prices) and keep a log. Windows Task
-#           Scheduler runs this weekly, when nobody is watching the screen, so the
+#           Scheduler runs this daily, when nobody is watching the screen, so the
 #           log is how you see what happened.
 # Run it  : .\python\refresh_prices.ps1
 

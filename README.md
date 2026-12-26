@@ -67,5 +67,5 @@ Source: U.S. Energy Information Administration.
 See EIA's [copyright and reuse page](https://www.eia.gov/about/copyrights_reuse.php).
 
 ## Status
-Database loaded and refreshed weekly. Analysis so far: price anomaly checks, crude vs.
+Database loaded and refreshed daily. Analysis so far: price anomaly checks, crude vs.
 gasoline, and spot vs. pump prices. December 2026.
